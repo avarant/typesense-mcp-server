@@ -881,6 +881,19 @@ async def import_documents_from_csv(
         if batch:
             flush_batch(batch)
 
+        if total_processed == 0:
+            # Usually a mistyped or disallowed path that was parsed as inline CSV.
+            # Keep the message identical in every case so it doesn't reveal whether
+            # a file exists outside CSV_IMPORT_DIR.
+            return {
+                "success": False,
+                "error": (
+                    "No CSV data rows found. Provide inline CSV with a header and at least "
+                    "one row, or the path of a CSV file inside the server's CSV_IMPORT_DIR "
+                    "(file imports are disabled when it is not set)."
+                ),
+            }
+
     except typesense.exceptions.ObjectNotFound:
         return {"success": False, "error": f"Collection '{collection_name}' not found."}
     except Exception as e:
